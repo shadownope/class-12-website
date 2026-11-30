@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class 12 Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root { --bg:#0b0c0f; --ink:#e9e9ea; --mute:#8b8d93; --red:#c1121f; --band:#8c8c8f; --line:rgba(255,255,255,.12); }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:'Rajdhani',system-ui,sans-serif; font-size:18px; }
+  a { color:inherit; text-decoration:none; }
+
+  /* ---------- nav ---------- */
+  nav { position:fixed; top:0; left:0; right:0; z-index:20; display:flex; align-items:center; gap:28px; padding:22px 28px; }
+  .logo { font-family:'Bebas Neue'; font-size:1.7rem; letter-spacing:3px; color:transparent; -webkit-text-stroke:1px #cfcfd2; }
+  .links { display:flex; gap:26px; font-weight:500; letter-spacing:.5px; }
+  .links a:hover { color:#fff; text-shadow:0 0 12px rgba(255,255,255,.5); }
+  .burger { display:none; margin-left:auto; background:none; border:0; color:#fff; font-size:1.8rem; cursor:pointer; }
+  @media (max-width:640px) {
+    nav { padding:18px 18px; }
+    .burger { display:block; }
+    .links { display:none; position:absolute; top:62px; left:12px; right:12px; flex-direction:column; gap:0;
+      background:rgba(15,16,20,.92); backdrop-filter:blur(12px); border:1px solid var(--line); border-radius:14px; }
+    .links.open { display:flex; }
+    .links a { padding:14px 18px; border-bottom:1px solid var(--line); }
+    .links a:last-child { border:0; }
+  }
+
+  /* ---------- hero ---------- */
+  .hero { position:relative; min-height:100svh; overflow:hidden;
+    background:radial-gradient(ellipse at 70% 30%, #23252c 0%, #0b0c0f 65%); }
+  .band, .heroimg { position:absolute; inset:0; clip-path:polygon(0 78%, 100% 12%, 100% 44%, 0 110%); }
+  .band { background:
+      repeating-linear-gradient(135deg, rgba(0,0,0,.05) 0 2px, transparent 2px 6px), var(--band); }
+  .heroimg { width:100%; height:100%; object-fit:cover; filter:grayscale(1) contrast(1.1); mix-blend-mode:multiply; }
+  .glass { position:absolute; left:6%; top:36%; max-width:340px; padding:20px 22px; line-height:1.35;
+    background:rgba(255,255,255,.07); backdrop-filter:blur(10px); border:1px solid var(--line); border-radius:22px;
+    box-shadow:0 10px 40px rgba(0,0,0,.45); }
+  .glass::before { content:""; position:absolute; inset:10px -14px -10px 14px; z-index:-1; border-radius:22px; background:rgba(255,255,255,.04); border:1px solid var(--line); }
+  .glass b { color:#fff; }
+  .title { position:absolute; right:5%; bottom:17%; font-family:'Bebas Neue'; font-size:clamp(4.5rem, 17vw, 12rem); line-height:.85;
+    color:rgba(255,255,255,.06); -webkit-text-stroke:2px #b9b9bd; letter-spacing:4px; text-align:right; }
+  .title small { display:block; font-family:'Rajdhani'; font-size:clamp(.8rem,2vw,1.1rem); letter-spacing:6px; -webkit-text-stroke:0; color:var(--mute); margin-bottom:8px; }
+  .chips { position:absolute; left:28px; bottom:22px; display:flex; gap:8px; align-items:center; font-size:.72rem; color:var(--mute); }
+  .chips span { background:rgba(255,255,255,.1); padding:5px 10px; border-radius:4px; color:#cfcfd2; }
+  .cta { position:absolute; left:50%; bottom:6%; transform:translateX(-50%); padding:10px 34px; font-family:'Rajdhani'; font-weight:600; letter-spacing:2px;
+    color:#e11d2a; background:#16171b; border:2px solid #4a4b52; border-radius:8px; box-shadow:0 0 0 3px #26272d, 0 6px 20px rgba(0,0,0,.6); cursor:pointer; }
+  .cta:hover { color:#ff3b47; box-shadow:0 0 0 3px #26272d, 0 0 24px rgba(225,29,42,.45); }
+  .next { position:absolute; right:28px; bottom:22px; font-weight:500; }
+  .next:hover { color:#fff; }
+  @media (max-width:640px) {
+    .glass { left:5%; right:5%; top:30%; max-width:none; }
+    .chips { display:none; }
+    .next { right:18px; }
+  }
+
+  /* ---------- board ---------- */
+  #board { max-width:760px; margin:auto; padding:70px 18px 80px; }
+  h2 { font-family:'Bebas Neue'; font-size:2.6rem; letter-spacing:3px; margin:0 0 4px; }
+  h2::after { content:""; display:block; width:56px; height:3px; background:var(--red); margin-top:6px; }
+  .sub { color:var(--mute); margin:8px 0 22px; }
+  .panel { background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:16px; padding:16px; }
+  input[type=text], select, textarea { width:100%; padding:11px 12px; margin-bottom:10px; font:inherit; color:var(--ink);
+    background:rgba(0,0,0,.35); border:1px solid var(--line); border-radius:10px; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:#6b6d76; }
+  select option { background:#16171b; }
+  textarea { min-height:90px; resize:vertical; }
+  .row { display:flex; gap:10px; } .row > * { flex:1; }
+  input[type=file] { color:var(--mute); margin-bottom:12px; max-width:100%; }
+  button.send { width:100%; padding:12px; font:inherit; font-weight:600; letter-spacing:2px; color:#fff; background:var(--red); border:0; border-radius:10px; cursor:pointer; }
+  button.send:disabled { opacity:.5; }
+  #status { color:var(--mute); font-size:.9rem; min-height:1.3em; margin-top:8px; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin:28px 0 8px; }
+  .tab { font:inherit; color:var(--mute); background:none; border:1px solid var(--line); padding:6px 16px; border-radius:4px; cursor:pointer; letter-spacing:1px; }
+  .tab.on { color:#fff; border-color:var(--red); background:rgba(193,18,31,.15); }
+  .post { background:rgba(255,255,255,.04); border:1px solid var(--line); border-left:3px solid var(--red); border-radius:12px; padding:14px 16px; margin:14px 0; }
+  .meta { display:flex; justify-content:space-between; gap:10px; color:var(--mute); font-size:.85rem; margin-bottom:6px; }
+  .tag { color:#e11d2a; letter-spacing:1.5px; text-transform:uppercase; font-size:.75rem; font-weight:600; }
+  .who { color:#fff; font-weight:600; }
+  .txt { white-space:pre-wrap; word-wrap:break-word; line-height:1.4; }
+  .post img { width:100%; margin-top:10px; border-radius:8px; display:block; }
+  .warn { background:#3a2a00; color:#ffd77a; padding:12px; border-radius:10px; margin-bottom:16px; }
+  footer { text-align:center; color:var(--mute); font-size:.85rem; padding:30px 0 40px; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#top">C12</a>
+  <div class="links" id="links">
+    <a href="#board" data-cat="Notice">Notices</a>
+    <a href="#board" data-cat="Notes">Notes</a>
+    <a href="#board" data-cat="Photos">Photos</a>
+    <a href="#board" data-cat="All">All posts</a>
+  </div>
+  <button class="burger" id="burger" aria-label="menu">&#9776;</button>
+</nav>
+
+<section class="hero" id="top">
+  <div class="band"></div>
+  <!-- Optional: put a class photo named hero.jpg in the same folder and it shows inside the grey band -->
+  <img class="heroimg" src="hero.jpg" alt="" onerror="this.style.display='none'">
+
+  <div class="glass">
+    Missed a notice? Need yesterday's notes? <b>Everything for Class 12 lives here.</b> Post it once, everyone sees it.
+  </div>
+
+  <div class="title"><small>BATCH 2026 - 27</small>CLASS<br>12</div>
+
+  <div class="chips"><span>Phone</span><span>Laptop</span><span>No login</span></div>
+  <a class="cta" href="#board" id="cta">POST SOMETHING</a>
+  <a class="next" href="#board">Next &rsaquo;</a>
+</section>
+
+<main id="board">
+  <h2>THE BOARD</h2>
+  <p class="sub">Notices, notes and photos from the class. Be decent, everyone can see it.</p>
+
+  <div class="warn" id="setupWarn" style="display:none">Not connected yet. Open index.html and paste your Supabase URL and key near the bottom (see SETUP.md).</div>
+
+  <form id="form" class="panel">
+    <div class="row">
+      <input type="text" id="name" placeholder="Your name" maxlength="40" required>
+      <select id="cat"><option>General</option><option>Notice</option><option>Notes</option><option>Photos</option></select>
+    </div>
+    <textarea id="body" placeholder="What do you want to share?" maxlength="2000"></textarea>
+    <input type="file" id="file" accept="image/*">
+    <button class="send" id="btn" type="submit">POST</button>
+    <div id="status"></div>
+  </form>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="feed"></div>
+</main>
+
+<footer>Made by Class 12, for Class 12.</footer>
+
+<script>
+// ====== PASTE YOUR SUPABASE DETAILS HERE ======
+const SUPABASE_URL = "stbtrfchfysquhgcxbsx";
+const SUPABASE_KEY = "sb_publishable_pAWMrbMZdc1UUhGIasnG-g_ovgRoiL1";
+// ==============================================
+
+const CATS = ["All","Notice","Notes","Photos","General"];
+let current = "All", db = null;
+const $ = id => document.getElementById(id);
+
+if (SUPABASE_URL.startsWith("PASTE")) $("setupWarn").style.display = "block";
+else db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+$("name").value = localStorage.getItem("c12name") || "";
+$("burger").onclick = () => $("links").classList.toggle("open");
+
+function setTab(c) {
+  current = c;
+  [...$("tabs").children].forEach(x => x.classList.toggle("on", x.textContent === c));
+  load();
+}
+CATS.forEach(c => {
+  const b = document.createElement("button");
+  b.className = "tab" + (c === current ? " on" : ""); b.textContent = c;
+  b.onclick = () => setTab(c);
+  $("tabs").appendChild(b);
+});
+document.querySelectorAll("#links a").forEach(a => a.addEventListener("click", () => {
+  $("links").classList.remove("open"); setTab(a.dataset.cat);
+}));
+
+function shrink(file, max = 1280) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = img.width * s; c.height = img.height * s;
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? res(b) : rej(new Error("compress failed")), "image/jpeg", 0.8);
+    };
+    img.onerror = () => rej(new Error("bad image"));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  if (!db) return;
+  const name = $("name").value.trim(), body = $("body").value.trim(), file = $("file").files[0];
+  if (!body && !file) { $("status").textContent = "Write something or add a photo."; return; }
+  $("btn").disabled = true; $("status").textContent = "Posting...";
+  try {
+    let image_url = null;
+    if (file) {
+      const blob = await shrink(file);
+      const path = Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
+      const up = await db.storage.from("images").upload(path, blob, { contentType: "image/jpeg" });
+      if (up.error) throw up.error;
+      image_url = db.storage.from("images").getPublicUrl(path).data.publicUrl;
+    }
+    const ins = await db.from("posts").insert({ name, category: $("cat").value, body, image_url });
+    if (ins.error) throw ins.error;
+    localStorage.setItem("c12name", name);
+    $("body").value = ""; $("file").value = "";
+    $("status").textContent = "Posted.";
+    load();
+  } catch (err) { $("status").textContent = "Error: " + (err.message || err); }
+  $("btn").disabled = false;
+};
+
+async function load() {
+  if (!db) return;
+  let q = db.from("posts").select("*").order("created_at", { ascending: false }).limit(100);
+  if (current !== "All") q = q.eq("category", current);
+  const { data, error } = await q;
+  const feed = $("feed"); feed.innerHTML = "";
+  if (error) { feed.textContent = "Could not load posts: " + error.message; return; }
+  if (!data.length) { feed.innerHTML = '<p style="color:var(--mute)">Nothing here yet. Be the first.</p>'; return; }
+  data.forEach(p => {
+    const d = document.createElement("div"); d.className = "post";
+    const m = document.createElement("div"); m.className = "meta";
+    const l = document.createElement("span");
+    const who = document.createElement("span"); who.className = "who"; who.textContent = p.name;
+    l.append(who, " · " + new Date(p.created_at).toLocaleString([], { dateStyle:"medium", timeStyle:"short" }));
+    const t = document.createElement("span"); t.className = "tag"; t.textContent = p.category;
+    m.append(l, t); d.appendChild(m);
+    if (p.body) { const b = document.createElement("div"); b.className = "txt"; b.textContent = p.body; d.appendChild(b); }
+    if (p.image_url) { const i = document.createElement("img"); i.src = p.image_url; i.loading = "lazy"; i.alt = "post image"; d.appendChild(i); }
+    feed.appendChild(d);
+  });
+}
+load();
+setInterval(load, 30000);
+</script>
+</body>
+</html>
